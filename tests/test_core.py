@@ -117,7 +117,8 @@ def test_bare_days_after_peak_mean_decline():
     after = [date(2026, 9, 24), date(2026, 9, 25)]
     assert phenology.stage(pts) == "pic"
     assert phenology.stage(pts, after) == "declin"
-    assert phenology.observed_peak(pts, after) == date(2026, 9, 23)
+    # début du plateau : premier jour (lissé) à moins de 5 points du maximum
+    assert phenology.observed_peak(pts, after) == date(2026, 9, 22)
 
 
 SKAPING_HTML = (

@@ -55,7 +55,10 @@ def observed_peak(points: list[DailyPoint], bare: list[date] | None = None) -> d
     if stage(points, bare) != "declin":
         return None
     g = smooth(points)
-    return points[int(np.argmax(g))].day
+    # Début du plateau : l'indice reste souvent au maximum pendant que les aiguilles
+    # brunissent et tombent ; le pic est le premier jour à moins de 5 points du maximum.
+    top = max(g)
+    return points[next(i for i, v in enumerate(g) if v >= top - 5)].day
 
 
 # --------------------------------------------------------------------------
