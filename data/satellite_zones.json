@@ -4,132 +4,132 @@
   "radius_km": 4,
   "temoins_ha": 29,
   "tuile": "32TLR",
-  "ete": "2026-07-24"
+  "ete": "2021-07-18"
  },
  "serre-chevalier-mea": {
   "hectares": 1303,
   "radius_km": 4,
   "temoins_ha": 839,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "saint-veran": {
   "hectares": 1308,
   "radius_km": 4,
   "temoins_ha": 264,
   "tuile": "32TLQ",
-  "ete": "2026-07-27"
+  "ete": "2021-08-17"
  },
  "vars-peynier": {
   "hectares": 1043,
   "radius_km": 4,
   "temoins_ha": 545,
   "tuile": "32TLQ",
-  "ete": "2026-07-27"
+  "ete": "2021-08-17"
  },
  "vars-chabrieres": {
   "hectares": 1070,
   "radius_km": 4,
   "temoins_ha": 595,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "vars-les-claux": {
   "hectares": 1090,
   "radius_km": 4,
   "temoins_ha": 591,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "serre-chevalier-monetier": {
   "hectares": 1473,
   "radius_km": 4,
   "temoins_ha": 197,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "les-menuires-foret": {
   "hectares": 16,
   "radius_km": 4,
   "temoins_ha": 356,
   "tuile": "31TGL",
-  "ete": "2026-08-23"
+  "ete": "2021-07-18"
  },
  "claree": {
   "hectares": 1248,
   "radius_km": 4.0,
   "temoins_ha": 1346,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "vallouise": {
   "hectares": 962,
   "radius_km": 4.0,
   "temoins_ha": 596,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "champsaur": {
   "hectares": 883,
   "radius_km": 4.0,
   "temoins_ha": 447,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "haute-ubaye": {
   "hectares": 1436,
   "radius_km": 4.0,
   "temoins_ha": 1887,
   "tuile": "32TLQ",
-  "ete": "2026-07-27"
+  "ete": "2021-08-17"
  },
  "ubaye-praloup": {
   "hectares": 1318,
   "radius_km": 4.0,
   "temoins_ha": 2392,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "haut-verdon": {
   "hectares": 2193,
   "radius_km": 4.0,
   "temoins_ha": 229,
   "tuile": "31TGK",
-  "ete": "2026-07-22"
+  "ete": "2021-08-27"
  },
  "haute-tinee": {
   "hectares": 1843,
   "radius_km": 4.0,
   "temoins_ha": 295,
   "tuile": "32TLQ",
-  "ete": "2026-07-27"
+  "ete": "2021-08-14"
  },
  "queyras-abries": {
   "hectares": 2592,
   "radius_km": 4.0,
   "temoins_ha": 83,
   "tuile": "32TLQ",
-  "ete": "2026-07-27"
+  "ete": "2021-08-17"
  },
  "haute-maurienne-termignon": {
   "hectares": 571,
   "radius_km": 4.0,
   "temoins_ha": 2158,
   "tuile": "32TLR",
-  "ete": "2026-07-24"
+  "ete": "2021-07-18"
  },
  "haute-tarentaise": {
   "hectares": 493,
   "radius_km": 4.0,
   "temoins_ha": 119,
   "tuile": "32TLR",
-  "ete": "2026-07-24"
+  "ete": "2021-07-18"
  },
  "chamonix-lognan": {
   "hectares": 492,
   "radius_km": 4,
   "temoins_ha": 1363,
   "tuile": "32TLR",
-  "ete": "2026-07-24"
+  "ete": "2021-08-12"
  }
 }
