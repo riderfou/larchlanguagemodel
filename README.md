@@ -39,6 +39,8 @@ Autres commandes :
 | `larch foret` | (re)télécharge les mélézins de la BD Forêt V2 pour la carte |
 | `larch satellite` | cartographie les mélézins par Sentinel-2 (~1 h, une fois par automne) |
 | `larch satsuivi` | indice d'or Sentinel-2 des mélézins à chaque passage (webcams et massifs) |
+| `larch satsuivi --year 2021` | rejoue une saison passée (historique, dès 2018) |
+| `larch rattrapage` | relève l'image de midi des jours manquants (archives Skaping) |
 
 ## Configurer les webcams (`cams.yaml`)
 
@@ -278,13 +280,81 @@ L'échelle (0,12) et les filtres ont été réglés sur cette première saison. 
 comparaison avec les webcams, affichée sur chaque fiche dès que les deux
 courbes ont des jours communs, permettra de les affiner.
 
+## Historique depuis 2018
+
+`site/historique.html` résume chaque automne depuis 2018, zone par zone, par
+deux dates tirées de la courbe satellite : la **mi-coloration** (indice d'or à
+50) et le **pic** (indice à 85, ou première image sans aiguilles).
+
+- **Source.** Sentinel-2 L2A : l'ancienne collection publique pour 2018-2025
+  (2017 y est en grande partie vide), la collection 1 depuis 2026. Le masque des
+  mélézins est celui de 2026 ; l'image d'été de référence est celle de chaque
+  année.
+- **Précision.** Chaque date est encadrée par les deux passages sans nuages qui
+  l'entourent. Avec deux satellites jusqu'en 2021 et les nuages d'octobre, on a
+  6 à 12 passages exploitables par zone et par automne : les dates valent à
+  ± 2 à 10 jours, et la page n'affiche pas celles dont l'intervalle dépasse
+  21 jours.
+- **Années.** 2018, 2021, 2022, 2025 et 2026 sont bien couvertes ; 2019 et 2020
+  en partie ; 2023 et 2024 presque pas, faute de passages sans nuages en octobre.
+- **Ce qu'on y lit.** La mi-coloration tombe en général entre le 10 et le
+  20 octobre selon la zone (début novembre à Chamonix). 2026 est l'année la plus
+  tardive de la série, d'environ 8 jours.
+
+Pour remonter avant 2018, il faudrait Landsat (30 m, un passage tous les
+16 jours, depuis 1984) : possible, mais avec encore moins d'images claires par
+automne.
+
+## Rattrapage des webcams par les archives
+
+Skaping garde ses images en ligne à la même adresse, par date et heure.
+`larch rattrapage` relève donc après coup l'image la plus proche de midi des
+jours sans mesure (quelques horaires essayés entre 11 h 40 et 12 h 50, une
+image par webcam et par jour), l'analyse et, avec `--archive`, en garde une
+copie réduite dans `data/archive/`.
+
+- La saison 2026 a été rattrapée ainsi pour 5 webcams (Vars ×3, Monêtier,
+  Chamonix), du 1er septembre au 3 décembre.
+- La Méa et Les Menuires publient à des minutes irrégulières : pas de
+  rattrapage. Bessans et Saint-Véran ne sont pas chez Skaping.
+- **Webcam et satellite en 2026.** À Vars et Monêtier, les deux courbes suivent
+  la même trajectoire, à une dizaine de points près en moyenne ; le pic webcam
+  (27-30 octobre) arrive quelques jours après le pic satellite (22 octobre à
+  Vars). À Chamonix, la webcam monte à 95 fin octobre quand le satellite reste
+  vers 30 : le disque satellite de 4 km y est mal adapté.
+- **Limite de l'indice webcam.** D'un jour à l'autre il varie beaucoup avec la
+  lumière : brouillard et ciel couvert le font chuter, un versant à contre-jour
+  (Les Claux) retarde la courbe. Le lissage sur 3 jours absorbe les creux
+  isolés.
+
 ## Automatisation (GitHub Actions + GitHub Pages)
 
-`.github/workflows/meteo.yml` lance `larch run` trois fois par jour de
-septembre à novembre, sauvegarde l'historique dans `data/` (une image archivée
-par webcam et par jour) et publie la page sur GitHub Pages.
-À faire une fois : *Settings → Pages → Source : GitHub Actions*, et, pour
-Windy, ajouter le secret `WINDY_API_KEY`.
+De septembre à novembre, `.github/workflows/meteo.yml` relève les webcams
+(`larch fetch`), rattrape les images de midi manquantes (`larch rattrapage`),
+relève les nouveaux passages Sentinel-2 (`larch satsuivi`), génère les pages
+(`larch report`), sauvegarde l'historique dans `data/` et publie sur GitHub
+Pages.
+
+GitHub retarde ou abandonne une partie des exécutions planifiées : en
+novembre 2026, une seule par jour est partie, entre 15 h et 21 h UTC, malgré
+des créneaux toutes les 30 minutes de 8 h à 14 h UTC. Deux parades :
+
+- `--daylight-only` : une exécution planifiée ne relève en direct que dans la
+  plage 10 h-15 h (heure de Paris), une image du soir étant inutilisable ;
+- `larch rattrapage --days 7` : chaque exécution va chercher dans les archives
+  Skaping l'image de midi des 7 derniers jours sans mesure. Une exécution par
+  jour, même tardive, suffit donc pour ces webcams.
+
+Bessans et Saint-Véran n'ont pas ce rattrapage : elles ne sont relevées que si
+une exécution tombe en journée (ou par un lancement manuel, *Run workflow*).
+
+À faire une fois :
+
+- *Settings → Pages → Source : GitHub Actions* ;
+- *Settings → Environments → github-pages → Deployment branches and tags* :
+  autoriser la branche par défaut (`main`), sinon le job `deploy` échoue en une
+  seconde, sans journal ;
+- pour Windy, ajouter le secret `WINDY_API_KEY`.
 
 ## Pistes
 
