@@ -89,7 +89,9 @@ cams:
     lat: 44.575
     lon: 6.699
     elevation: 2150
-    source: {type: skaping, url: "https://www.skaping.com/vars/peynier"}
+    # Caméra déplacée entre l'automne 2022 et l'automne 2024 : les zones ci-dessous
+    # ne valent pas pour les images d'archive plus anciennes.
+    source: {type: skaping, url: "https://www.skaping.com/vars/peynier", roi_valid_from: "2024-01-01"}
     roi:
       - [[0.27, 0.48], [0.60, 0.48], [0.60, 0.60], [0.34, 0.62], [0.27, 0.62]]
       - [[0.34, 0.62], [0.60, 0.60], [0.60, 0.90], [0.40, 0.90], [0.34, 0.72]]

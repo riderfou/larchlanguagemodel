@@ -22,6 +22,7 @@ MIXED_GEOJSON = "coniferes_altitude_bdforet_v2.geojson"
 SATELLITE_GEOJSON = "meleze_sentinel2.geojson"
 SAT_HISTORY = "satellite_history.csv"
 SAT_ZONES = "satellite_zones.json"
+LANDSAT_HISTORY = "landsat_history.csv"
 
 
 def _now(cfg: Config) -> datetime:
@@ -186,13 +187,19 @@ def _write_history(cfg: Config, data: Path, site: Path, now: datetime) -> bool:
         return False
     from . import historique, satsuivi
     rows = store.load(hist)
+    sources = "Sentinel-2"
+    if (data / LANDSAT_HISTORY).exists():      # mêmes zones, même indice : les deux sources se complètent
+        rows = rows + store.load(data / LANDSAT_HISTORY)
+        sources = "Landsat depuis 1984, Sentinel-2 depuis 2018"
     if len(historique.years_in(rows)) < 2:
         return False
     zones = satsuivi.zones_from_config(cfg)
     table = historique.summarize(rows, zones)
+    names = {z.id: z.name for z in zones}
+    webcams = historique.webcam_table(store.load(data / "history.csv"), cfg.cams, cfg.settings.daylight_hours)
     site.mkdir(parents=True, exist_ok=True)
     (site / "historique.html").write_text(
-        historique.render(table, {z.id: z.name for z in zones}, now), encoding="utf-8")
+        historique.render(table, names, now, webcams, sources), encoding="utf-8")
     return True
 
 
@@ -319,17 +326,28 @@ def cmd_rattrapage(cfg: Config, args) -> int:
         days = [d for d in days if d not in done.get(cam.id, set())]
         if not days:
             continue
+        quality = cam.source.get("quality", "large")
         try:
-            arch = F.skaping_archive(cam.source["url"], cam.source.get("quality", "large"))
+            api = F.skaping_api(cam.source["url"])       # liste des images du jour
+            arch = None if api else F.skaping_archive(cam.source["url"], quality)
         except Exception as e:  # noqa: BLE001
             print(f"[{cam.id}] archives indisponibles : {e}", file=sys.stderr)
             continue
+        if api and (b := api.bounds()):
+            days = [d for d in days if b[0] <= d.isoformat() <= b[1]]
+        # Les zones de mélèzes (ROI) ne valent que pour le cadrage actuel de la caméra.
+        if cam.source.get("roi_valid_from"):
+            days = [d for d in days if d.isoformat() >= str(cam.source["roi_valid_from"])]
         got = 0
         for k, d in enumerate(days):
-            if k >= 5 and not got:      # horaires d'archive non devinés pour cette caméra
+            if k >= 5 and not got and not api:      # horaires d'archive non devinés
                 print(f"[{cam.id}] aucune image d'archive trouvée autour de midi : abandon")
                 break
-            res = F.fetch_skaping_archive(arch, d)
+            try:
+                res = F.fetch_skaping_listed(api, d, quality) if api else F.fetch_skaping_archive(arch, d)
+            except Exception as e:  # noqa: BLE001
+                print(f"[{cam.id}] {d} : {type(e).__name__}", file=sys.stderr)
+                continue
             if not res:
                 continue
             img, hhmm = res
@@ -345,6 +363,22 @@ def cmd_rattrapage(cfg: Config, args) -> int:
         added += got
         print(f"[{cam.id}] {got} jour(s) rattrapé(s) sur {len(days)} manquant(s)")
     print(f"→ {data / 'history.csv'} : {added} mesure(s) ajoutée(s)")
+    return 0
+
+
+def cmd_landsat(cfg: Config, args) -> int:
+    """Historique long par Landsat (depuis 1984) : même indice que le suivi Sentinel-2, à 30 m."""
+    from . import landsat, satsuivi
+    data = Path(args.data)
+    a, _, b = args.years.partition("-")
+    years = list(range(int(a), int(b or a) + 1))
+    zones = satsuivi.zones_from_config(cfg)
+    if args.zone:
+        zones = [z for z in zones if z.id in args.zone.split(",")]
+    n = landsat.update(zones, years, [data / SATELLITE_GEOJSON, data / LARCH_GEOJSON],
+                       data / LANDSAT_HISTORY, cfg.settings.timezone, cache=Path(args.cache),
+                       workers=args.workers)
+    print(f"→ {data / LANDSAT_HISTORY} : {n} mesure(s) ajoutée(s)")
     return 0
 
 
@@ -474,6 +508,11 @@ def main(argv: list[str] | None = None) -> int:
     ra.add_argument("--until", help="AAAA-MM-JJ (défaut : aujourd'hui)")
     ra.add_argument("--cam")
     ra.add_argument("--archive", action="store_true", help="garder une copie réduite de chaque image")
+    la = sub.add_parser("landsat", help="historique long par Landsat (depuis 1984)")
+    la.add_argument("--years", default="1984-2026", help="ex. 1984-2026 ou 2019")
+    la.add_argument("--zone", help="zones à traiter, ex. vars-peynier,claree")
+    la.add_argument("--cache", default=".cache/satsuivi")
+    la.add_argument("--workers", type=int, default=8)
     c = sub.add_parser("calibrate", help="ajuste le modèle sur les pics observés")
     c.add_argument("--cam")
 
@@ -482,7 +521,7 @@ def main(argv: list[str] | None = None) -> int:
     return {"fetch": cmd_fetch, "report": cmd_report, "run": cmd_run, "analyze": cmd_analyze,
             "roi": cmd_roi, "calibrate": cmd_calibrate, "foret": cmd_foret,
             "satellite": cmd_satellite, "satsuivi": cmd_satsuivi,
-            "rattrapage": cmd_rattrapage}[args.cmd](cfg, args)
+            "rattrapage": cmd_rattrapage, "landsat": cmd_landsat}[args.cmd](cfg, args)
 
 
 if __name__ == "__main__":

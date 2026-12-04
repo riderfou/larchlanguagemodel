@@ -500,3 +500,121 @@ timestamp,cam,valid,reason,gold_index,green,yellow,orange,brown,veg_share,gcc,rc
 2026-12-01T12:00,chamonix-lognan,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0026598997187232483,nan,nan,#000000,0.25300249457359314
 2026-12-02T12:00,chamonix-lognan,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0026293261587379234,nan,nan,#000000,0.2583560645580292
 2026-12-03T12:00,chamonix-lognan,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.00021401491989727283,nan,nan,#000000,0.2988416254520416
+2025-09-18T12:30,serre-chevalier-mea,1,,33.8,0.662,0.073,0.265,0.156,0.419,0.4242,0.4198,#484630,0.391
+2025-09-19T12:30,serre-chevalier-mea,1,,22.8,0.772,0.048,0.18,0.199,0.364,0.4207,0.4126,#40422e,0.402
+2025-09-20T12:30,serre-chevalier-mea,1,,29.5,0.705,0.058,0.237,0.177,0.402,0.4264,0.4179,#45452f,0.385
+2025-09-21T12:30,serre-chevalier-mea,1,,28.4,0.716,0.065,0.22,0.197,0.406,0.4129,0.4176,#42422e,0.408
+2025-09-22T12:30,serre-chevalier-mea,1,,40.4,0.596,0.084,0.32,0.159,0.524,0.5333,0.4956,#433c17,0.339
+2025-09-23T12:30,serre-chevalier-mea,1,,19.2,0.808,0.063,0.13,0.228,0.37,0.4375,0.4091,#343826,0.389
+2025-09-24T12:30,serre-chevalier-mea,1,,36.1,0.639,0.071,0.29,0.24,0.365,0.5309,0.4801,#3d3717,0.369
+2025-09-25T12:30,serre-chevalier-mea,1,,41.7,0.583,0.071,0.346,0.131,0.539,0.4904,0.4463,#514c29,0.396
+2025-09-26T12:30,serre-chevalier-mea,1,,44.6,0.554,0.094,0.352,0.11,0.605,0.4884,0.4583,#4f4723,0.392
+2025-09-27T12:30,serre-chevalier-mea,1,,47.1,0.529,0.074,0.396,0.151,0.471,0.4231,0.4277,#5f5439,0.44
+2025-09-28T12:30,serre-chevalier-mea,1,,11.1,0.889,0.017,0.094,0.204,0.252,0.4237,0.3992,#3a3e2a,0.402
+2025-09-29T12:30,serre-chevalier-mea,1,,11.1,0.889,0.013,0.099,0.21,0.266,0.4409,0.4,#3b412a,0.41
+2025-09-30T12:30,serre-chevalier-mea,1,,12.2,0.878,0.014,0.109,0.216,0.271,0.4364,0.4038,#383c27,0.393
+2025-10-01T12:30,serre-chevalier-mea,1,,8.8,0.912,0.012,0.077,0.215,0.259,0.4312,0.3948,#393e28,0.401
+2025-10-02T12:30,serre-chevalier-mea,1,,1.5,0.985,0.0,0.015,0.094,0.196,0.4104,0.3591,#37402f,0.428
+2025-10-03T12:30,serre-chevalier-mea,1,,44.2,0.558,0.066,0.376,0.155,0.554,0.5517,0.4656,#4a431b,0.385
+2025-10-04T12:30,serre-chevalier-mea,1,,9.0,0.91,0.01,0.08,0.193,0.343,0.4775,0.4151,#393e20,0.412
+2025-10-05T12:30,serre-chevalier-mea,1,,9.7,0.903,0.036,0.061,0.186,0.255,0.4585,0.4118,#3e4224,0.404
+2025-10-06T12:30,serre-chevalier-mea,1,,8.0,0.92,0.039,0.041,0.189,0.242,0.4555,0.4114,#3e4324,0.406
+2025-10-07T12:30,serre-chevalier-mea,1,,12.7,0.873,0.03,0.096,0.249,0.28,0.4854,0.4317,#3b3e1d,0.39
+2025-10-08T12:30,serre-chevalier-mea,1,,19.3,0.807,0.142,0.051,0.262,0.188,0.463,0.4452,#404220,0.407
+2025-10-10T12:30,serre-chevalier-mea,1,,79.0,0.21,0.587,0.203,0.322,0.153,0.4462,0.5389,#6a5a22,0.423
+2025-10-11T12:30,serre-chevalier-mea,1,,90.5,0.095,0.572,0.333,0.329,0.164,0.4365,0.5605,#745c1e,0.419
+2025-10-12T12:30,serre-chevalier-mea,1,,97.4,0.026,0.428,0.546,0.29,0.167,0.4209,0.5641,#7a5c21,0.426
+2025-10-13T12:30,serre-chevalier-mea,1,,98.4,0.016,0.265,0.719,0.282,0.169,0.4072,0.5678,#7c5a23,0.429
+2025-10-14T12:30,serre-chevalier-mea,1,,99.4,0.006,0.158,0.836,0.22,0.16,0.3863,0.5527,#7d582a,0.437
+2025-10-15T12:30,serre-chevalier-mea,1,,99.5,0.005,0.144,0.851,0.201,0.175,0.3853,0.5528,#7f592a,0.45
+2025-10-16T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.03202427102646216,nan,nan,#000000,0.43671149015426636
+2025-10-17T12:30,serre-chevalier-mea,1,,99.9,0.001,0.059,0.94,0.1,0.151,0.3583,0.5053,#84603d,0.512
+2025-10-18T12:30,serre-chevalier-mea,1,,100.0,0.0,0.073,0.927,0.135,0.188,0.3734,0.5601,#855a2e,0.471
+2025-10-19T12:30,serre-chevalier-mea,1,,99.9,0.001,0.021,0.978,0.164,0.136,0.3465,0.5351,#764f2e,0.457
+2025-10-20T12:30,serre-chevalier-mea,1,,100.0,0.0,0.002,0.998,0.288,0.216,0.3333,0.4583,#85644d,0.585
+2025-10-21T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.4698213040828705
+2025-10-22T12:30,serre-chevalier-mea,1,,99.7,0.003,0.015,0.982,0.178,0.272,0.3641,0.6276,#774919,0.552
+2025-10-23T12:30,serre-chevalier-mea,1,,99.8,0.002,0.007,0.991,0.247,0.466,0.3372,0.5284,#815a3b,0.496
+2025-10-24T12:30,serre-chevalier-mea,1,,100.0,0.0,0.0,1.0,0.175,0.045,0.3282,0.4519,#684e3c,0.568
+2025-10-25T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.003202427102646216,nan,nan,#000000,0.5330821871757507
+2025-10-26T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.014158098769593798,nan,nan,#000000,0.42398372292518616
+2025-10-27T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.004550817461655149,nan,nan,#000000,0.5160316824913025
+2025-10-28T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.014832293949098263,nan,nan,#000000,0.39578190445899963
+2025-10-29T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.010450025282319232,nan,nan,#000000,0.5219824314117432
+2025-10-30T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.006741951795044665,nan,nan,#000000,0.42144909501075745
+2025-10-31T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0057306590257879654,nan,nan,#000000,0.5183349251747131
+2025-11-01T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.008933086128434181,nan,nan,#000000,0.5975642800331116
+2025-11-02T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.5759180784225464
+2025-11-03T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.004382268666779033,nan,nan,#000000,0.4691942632198334
+2025-11-04T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.011292769256699815,nan,nan,#000000,0.405168354511261
+2025-11-05T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.010281476487443115,nan,nan,#000000,0.4093186557292938
+2025-11-06T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0020225855385133996,nan,nan,#000000,0.5457935929298401
+2025-11-07T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0008427439743805831,nan,nan,#000000,0.5505156517028809
+2025-11-08T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.007079049384796899,nan,nan,#000000,0.40854641795158386
+2025-11-09T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.007247598179673015,nan,nan,#000000,0.4077211022377014
+2025-11-10T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.005225012641159616,nan,nan,#000000,0.5003841519355774
+2025-11-11T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0015169391538850498,nan,nan,#000000,0.4608023166656494
+2025-11-12T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0025282319231417494,nan,nan,#000000,0.47244468331336975
+2025-11-13T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0005056463846283499,nan,nan,#000000,0.45858779549598694
+2025-11-14T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.00016854879487611664,nan,nan,#000000,0.543361246585846
+2025-11-15T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.5613287091255188
+2025-11-16T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.6688953042030334
+2025-11-17T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.6534075140953064
+2025-11-18T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.41123348474502563
+2025-11-19T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.4349689185619354
+2025-11-20T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.4641800820827484
+2025-11-21T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.5021934509277344
+2025-11-22T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.44304606318473816
+2025-11-23T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.4851911962032318
+2025-11-24T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.5666505098342896
+2025-11-25T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.4910033345222473
+2025-11-26T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.5206641554832458
+2025-11-27T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.00016854879487611664,nan,nan,#000000,0.5322991609573364
+2025-11-28T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.5727559328079224
+2025-11-29T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.5840017795562744
+2025-11-30T12:30,serre-chevalier-mea,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0,nan,nan,#000000,0.6221393942832947
+2025-09-01T12:30,vars-peynier,1,,1.0,0.99,0.004,0.006,0.042,0.074,0.4944,0.4156,#242816,0.326
+2025-09-02T12:30,vars-peynier,1,,21.3,0.787,0.124,0.089,0.222,0.157,0.5045,0.4526,#38381b,0.208
+2025-09-03T12:30,vars-peynier,1,,19.1,0.809,0.14,0.051,0.24,0.28,0.4854,0.4365,#3e3f21,0.255
+2025-09-04T12:30,vars-peynier,1,,20.9,0.791,0.122,0.087,0.251,0.204,0.5,0.4458,#3c3c1f,0.232
+2025-09-05T12:30,vars-peynier,1,,20.7,0.793,0.121,0.085,0.24,0.18,0.4923,0.4455,#3e3d1e,0.253
+2025-09-06T12:30,vars-peynier,1,,21.8,0.782,0.138,0.081,0.28,0.235,0.4865,0.441,#3e3e20,0.25
+2025-09-07T12:30,vars-peynier,1,,20.2,0.798,0.122,0.079,0.235,0.19,0.4947,0.4458,#3e3e1e,0.264
+2025-09-08T12:30,vars-peynier,1,,49.6,0.504,0.265,0.231,0.153,0.052,0.4266,0.4188,#5d5639,0.369
+2025-09-09T12:30,vars-peynier,1,,24.9,0.751,0.151,0.098,0.301,0.207,0.4938,0.45,#3e3d1f,0.232
+2025-09-10T12:30,vars-peynier,1,,16.8,0.832,0.1,0.068,0.155,0.199,0.5,0.4472,#3a3b1c,0.234
+2025-09-11T12:30,vars-peynier,1,,28.2,0.718,0.16,0.122,0.288,0.145,0.4911,0.4522,#423f20,0.234
+2025-09-12T12:30,vars-peynier,1,,25.3,0.747,0.157,0.096,0.169,0.152,0.5,0.4512,#41401f,0.199
+2025-09-13T12:30,vars-peynier,1,,2.6,0.974,0.009,0.017,0.054,0.068,0.5079,0.4426,#272915,0.232
+2025-09-14T12:30,vars-peynier,1,,29.9,0.701,0.136,0.163,0.296,0.125,0.4928,0.4537,#413e21,0.231
+2025-09-15T12:30,vars-peynier,1,,32.5,0.675,0.162,0.164,0.351,0.168,0.4864,0.4481,#464224,0.234
+2025-09-16T12:30,vars-peynier,1,,25.7,0.743,0.128,0.129,0.304,0.163,0.4932,0.4459,#3f3c21,0.235
+2025-09-17T12:30,vars-peynier,1,,29.2,0.708,0.145,0.147,0.329,0.16,0.4891,0.449,#423f22,0.238
+2025-11-26T14:40,vars-peynier,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0001954461057363432,nan,nan,#000000,0.3158630132675171
+2025-11-27T12:30,vars-peynier,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0010749535815498877,nan,nan,#000000,0.3605545461177826
+2025-11-28T12:30,vars-peynier,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0021499071630997754,nan,nan,#000000,0.35584160685539246
+2025-11-29T12:30,vars-peynier,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.00162871754780286,nan,nan,#000000,0.34700536727905273
+2025-11-30T12:30,vars-peynier,0,"trop peu de végétation visible (neige, brouillard ou ROI mal placée ?)",nan,0,0,0,0,0.0007817844229453728,nan,nan,#000000,0.2991950213909149
+2025-09-01T12:22,vars-chabrieres,1,,25.0,0.75,0.24,0.011,0.088,0.092,0.3957,0.4135,#454630,0.38
+2025-09-02T12:22,vars-chabrieres,1,,27.8,0.722,0.253,0.024,0.158,0.312,0.4101,0.4196,#4a4c32,0.278
+2025-09-03T12:22,vars-chabrieres,1,,41.9,0.581,0.364,0.056,0.158,0.309,0.4015,0.4259,#555437,0.287
+2025-09-04T12:22,vars-chabrieres,1,,33.5,0.665,0.313,0.022,0.201,0.455,0.4231,0.4213,#535434,0.291
+2025-09-05T12:22,vars-chabrieres,1,,50.0,0.5,0.395,0.105,0.149,0.158,0.3911,0.4298,#575437,0.304
+2025-09-06T12:22,vars-chabrieres,1,,42.7,0.573,0.332,0.095,0.167,0.248,0.3993,0.4292,#525035,0.279
+2025-09-07T12:22,vars-chabrieres,1,,42.7,0.573,0.341,0.086,0.154,0.198,0.4014,0.4322,#514f33,0.291
+2025-09-08T12:22,vars-chabrieres,1,,22.7,0.773,0.207,0.02,0.152,0.16,0.4065,0.4084,#3e412d,0.257
+2025-09-09T12:22,vars-chabrieres,1,,43.8,0.562,0.365,0.073,0.153,0.254,0.4012,0.4372,#545234,0.267
+2025-09-10T12:22,vars-chabrieres,1,,40.6,0.594,0.323,0.083,0.14,0.202,0.4011,0.4323,#504d32,0.263
+2025-09-11T12:22,vars-chabrieres,1,,39.1,0.609,0.32,0.071,0.137,0.182,0.4013,0.4252,#4b4a31,0.254
+2025-09-12T12:22,vars-chabrieres,1,,41.7,0.583,0.287,0.13,0.184,0.201,0.3974,0.4306,#4a4830,0.245
+2025-09-13T12:22,vars-chabrieres,1,,19.1,0.809,0.169,0.021,0.191,0.25,0.4151,0.4135,#3c3d28,0.285
+2025-09-14T12:22,vars-chabrieres,1,,38.4,0.616,0.297,0.087,0.177,0.229,0.4025,0.4348,#49462d,0.24
+2025-09-15T12:22,vars-chabrieres,1,,43.2,0.568,0.324,0.109,0.182,0.275,0.4018,0.4346,#524f33,0.266
+2025-09-16T12:22,vars-chabrieres,1,,47.6,0.524,0.325,0.151,0.161,0.188,0.3964,0.4416,#565236,0.286
+2025-09-17T12:22,vars-chabrieres,1,,41.4,0.586,0.311,0.104,0.177,0.247,0.4021,0.4361,#535034,0.278
+2025-09-18T12:22,vars-chabrieres,1,,51.3,0.487,0.334,0.179,0.184,0.233,0.3966,0.4307,#5d583a,0.291
+2025-09-19T12:22,vars-chabrieres,1,,46.1,0.539,0.318,0.143,0.172,0.198,0.3986,0.4324,#544f33,0.269
+2025-09-20T12:22,vars-chabrieres,1,,49.1,0.509,0.309,0.183,0.178,0.226,0.3937,0.4275,#5a5539,0.287
+2025-09-21T12:22,vars-chabrieres,1,,40.4,0.596,0.289,0.115,0.137,0.164,0.3977,0.4241,#504e35,0.271
+2025-09-22T12:22,vars-chabrieres,1,,0.9,0.991,0.008,0.001,0.077,0.201,0.4157,0.3507,#293227,0.246
+2025-09-23T12:22,vars-chabrieres,1,,39.3,0.607,0.285,0.108,0.17,0.186,0.4,0.4237,#504e34,0.27

@@ -271,6 +271,86 @@ def parse_skaping_archive(last_media: str, page: str, quality: str = "large") ->
 
 _ARCHIVE_HOSTS: list[str | None] = [None, SKAPING_FALLBACK_HOST]   # None = hôte d'origine
 
+# API du lecteur Skaping. Chaque page de webcam contient, en clair, l'adresse de
+# l'API et la clé que le lecteur envoie pour lister les images d'un jour
+# (`SkapingAPI.setConfig('http://api.skaping.com/', '<clé>')`). On s'en sert comme
+# le lecteur : une requête par jour, pour connaître l'image la plus proche de
+# midi au lieu de deviner son horaire. La clé est lue dans la page à chaque
+# exécution, jamais enregistrée.
+_API_CONFIG = re.compile(r"SkapingAPI\.setConfig\('([^']+)',\s*'([^']+)'\)")
+
+
+@dataclass
+class SkapingAPI:
+    url: str
+    key: str
+    page: str
+
+    def day_medias(self, day, h0: int = 10, h1: int = 15) -> list[tuple[str, dict]]:
+        """Images du jour entre h0 et h1 (heure de la caméra) : [("HH-MM", {qualité: url})]."""
+        r = _session().post(f"{self.url}/media/search", timeout=TIMEOUT, headers={"Referer": self.page}, data={
+            "types": "image", "start": f"{day:%Y-%m-%d} {h0:02d}:00:00",
+            "end": f"{day:%Y-%m-%d} {h1 - 1:02d}:59:59", "_n": 200, "api_key": self.key})
+        r.raise_for_status()
+        out = []
+        for m in r.json().get("medias") or []:
+            urls = dict(m.get("urls") or {})
+            urls.setdefault("full", m.get("src"))
+            out.append((m["date"][11:16].replace(":", "-"), urls))
+        return out
+
+    def bounds(self) -> tuple[str, str] | None:
+        """Première et dernière date de l'archive ("AAAA-MM-JJ")."""
+        r = _session().post(f"{self.url}/media/search", timeout=TIMEOUT, headers={"Referer": self.page}, data={
+            "types": "image", "count": 1, "_n": 1, "api_key": self.key})
+        b = (r.json() or {}).get("boundaries") or {}
+        return (b["min"][:10], b["max"][:10]) if b.get("min") and b.get("max") else None
+
+
+def skaping_api(page_url: str) -> SkapingAPI | None:
+    r = _session().get(page_url, timeout=TIMEOUT)
+    r.raise_for_status()
+    return parse_skaping_api(r.text, page_url)
+
+
+def parse_skaping_api(html: str, page_url: str) -> SkapingAPI | None:
+    m = _API_CONFIG.search(html)
+    if not m:
+        return None
+    return SkapingAPI(re.sub(r"^(https?:)?//", "https://", m.group(1)).rstrip("/"), m.group(2), page_url)
+
+
+def nearest_noon(medias: list[tuple[str, dict]], target: str = "12-30") -> tuple[str, dict] | None:
+    def minutes(hhmm: str) -> int:
+        return int(hhmm[:2]) * 60 + int(hhmm[3:])
+    return min(medias, key=lambda m: abs(minutes(m[0]) - minutes(target))) if medias else None
+
+
+def fetch_skaping_listed(api: SkapingAPI, day, quality: str = "large", pause: float = 0.3) -> tuple[Image.Image, str] | None:
+    """Image la plus proche de 12 h 30 d'après la liste du jour : (image, "HH-MM"), ou None."""
+    pick = nearest_noon(api.day_medias(day))
+    time.sleep(pause)
+    if not pick:
+        return None
+    hhmm, urls = pick
+    src = urls.get(quality) or urls.get("large") or urls.get("full")
+    if not src:
+        return None
+    if src.startswith("//"):
+        src = "https:" + src
+    for host in list(_ARCHIVE_HOSTS):
+        u = re.sub(r"^(https?://)[^/]+", r"\g<1>" + host, src) if host else src
+        try:
+            r = _session().get(u, timeout=TIMEOUT, headers={"Referer": api.page})
+        except requests.RequestException:
+            if len(_ARCHIVE_HOSTS) > 1:
+                _ARCHIVE_HOSTS.remove(host)
+            continue
+        time.sleep(pause)
+        if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
+            return _decode(r.content, u), hhmm
+    return None
+
 
 def fetch_skaping_archive(arch: SkapingArchive, day, pause: float = 0.3) -> tuple[Image.Image, str] | None:
     """Image d'archive la plus proche de midi pour ce jour : (image, "HH-MM"), ou None."""

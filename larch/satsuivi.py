@@ -109,7 +109,12 @@ class ZoneMask:
 
     @property
     def hectares(self) -> float:
-        return float(self.mask.sum()) * (s2.RES ** 2) / 10_000
+        return float(self.mask.sum()) * (res_of(self.grid) ** 2) / 10_000
+
+
+def res_of(grid: s2.Grid) -> float:
+    """Taille du pixel de la grille, en mètres (20 m pour Sentinel-2, 30 m pour Landsat)."""
+    return abs(grid.transform.a)
 
 
 def _rg(r, g):
@@ -162,10 +167,10 @@ def _zone_window(grid: s2.Grid, zone: Zone) -> tuple[int, int, int, int] | None:
     Refusée seulement si le disque du mélèze (`radius_km`) ne tient pas dans la tuile.
     """
     col, row = _zone_center(grid, zone)
-    r_larch = zone.radius_km * 1000 / s2.RES
+    r_larch = zone.radius_km * 1000 / res_of(grid)
     if col - r_larch < 0 or row - r_larch < 0 or col + r_larch > grid.width or row + r_larch > grid.height:
         return None
-    r = int(math.ceil(max(zone.radius_km, REF_RADIUS_KM) * 1000 / s2.RES))
+    r = int(math.ceil(max(zone.radius_km, REF_RADIUS_KM) * 1000 / res_of(grid)))
     c0, r0 = max(0, int(col) - r), max(0, int(row) - r)
     c1, r1 = min(grid.width, int(col) + r), min(grid.height, int(row) + r)
     return c0, r0, c1 - c0, r1 - r0
@@ -175,7 +180,7 @@ def _disk(grid: s2.Grid, window, zone: Zone, radius_km: float) -> np.ndarray:
     col, row, w, h = window
     cx, cy = _zone_center(grid, zone)
     yy, xx = np.mgrid[0:h, 0:w]
-    return (xx + col + 0.5 - cx) ** 2 + (yy + row + 0.5 - cy) ** 2 <= (radius_km * 1000 / s2.RES) ** 2
+    return (xx + col + 0.5 - cx) ** 2 + (yy + row + 0.5 - cy) ** 2 <= (radius_km * 1000 / res_of(grid)) ** 2
 
 
 def _larch_in_window(grid: s2.Grid, window, zone: Zone, geojsons: list[Path]) -> np.ndarray:
@@ -279,7 +284,7 @@ def build_masks(zones: list[Zone], year: int, geojsons: list[Path], cache: Path 
                                 rg=zm.rg_summer.astype(np.float32), ndvi=zm.ndvi_summer.astype(np.float32),
                                 summer=zm.summer_date)
         log(f"[{z.id}] tuile {t}, {zm.hectares:.0f} ha de mélèze, "
-            f"{ref.sum() * s2.RES ** 2 / 1e4:.0f} ha de témoins, été {zm.summer_date}")
+            f"{ref.sum() * res_of(grid) ** 2 / 1e4:.0f} ha de témoins, été {zm.summer_date}")
         out.append(zm)
     return out
 

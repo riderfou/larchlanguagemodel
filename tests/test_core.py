@@ -458,3 +458,14 @@ def test_daily_points_requires_witnesses_when_zone_has_them():
     snow = dict(rows[-1], timestamp="2020-10-01T12:38", delta_meleze="0.09", n_ref="0")   # témoins cachés
     pts, _ = satsuivi.daily_points(rows + [snow], "s2:z")
     assert [p.day.isoformat() for p in pts] == ["2020-09-02", "2020-09-07", "2020-09-12", "2020-10-20"]
+
+
+def test_skaping_api_config_and_nearest_noon():
+    from larch import fetch as F
+    html = "<script>SkapingAPI.setConfig('http://api.skaping.com/', 'abc-DEF');</script>"
+    api = F.parse_skaping_api(html, "https://www.skaping.com/vars/peynier")
+    assert (api.url, api.key) == ("https://api.skaping.com", "abc-DEF")
+    assert F.parse_skaping_api("<html></html>", "x") is None
+    medias = [("10-01", {}), ("12-21", {"large": "u"}), ("14-50", {})]
+    assert F.nearest_noon(medias)[0] == "12-21"
+    assert F.nearest_noon([]) is None
