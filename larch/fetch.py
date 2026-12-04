@@ -269,19 +269,25 @@ def parse_skaping_archive(last_media: str, page: str, quality: str = "large") ->
     return SkapingArchive(m.group(1), quality if m.group(2) else None, int(m.group(4)) % 10, page)
 
 
+_ARCHIVE_HOSTS: list[str | None] = [None, SKAPING_FALLBACK_HOST]   # None = hôte d'origine
+
+
 def fetch_skaping_archive(arch: SkapingArchive, day, pause: float = 0.3) -> tuple[Image.Image, str] | None:
     """Image d'archive la plus proche de midi pour ce jour : (image, "HH-MM"), ou None."""
-    hosts = getattr(arch, "_hosts", None) or [None, SKAPING_FALLBACK_HOST]
     for hhmm in arch.candidates():
-        for host in hosts:
+        for host in list(_ARCHIVE_HOSTS):
             try:
-                r = _session().get(arch.url(day, hhmm, host), timeout=TIMEOUT, headers={"Referer": arch.page})
+                r = _session().get(arch.url(day, hhmm, host), timeout=15, headers={"Referer": arch.page})
             except requests.RequestException:
+                # Hôte injoignable (pare-feu, panne) : on ne l'essaie plus, tant qu'il en reste un.
+                if len(_ARCHIVE_HOSTS) > 1:
+                    _ARCHIVE_HOSTS.remove(host)
                 continue
-            finally:
-                time.sleep(pause)
+            time.sleep(pause)
             if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
-                arch._hosts = [host]          # on garde l'hôte qui répond
+                if host in _ARCHIVE_HOSTS:      # l'hôte qui répond passe en premier
+                    _ARCHIVE_HOSTS.remove(host)
+                    _ARCHIVE_HOSTS.insert(0, host)
                 return _decode(r.content, r.url), hhmm
     return None
 

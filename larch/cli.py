@@ -325,7 +325,10 @@ def cmd_rattrapage(cfg: Config, args) -> int:
             print(f"[{cam.id}] archives indisponibles : {e}", file=sys.stderr)
             continue
         got = 0
-        for d in days:
+        for k, d in enumerate(days):
+            if k >= 5 and not got:      # horaires d'archive non devinés pour cette caméra
+                print(f"[{cam.id}] aucune image d'archive trouvée autour de midi : abandon")
+                break
             res = F.fetch_skaping_archive(arch, d)
             if not res:
                 continue
