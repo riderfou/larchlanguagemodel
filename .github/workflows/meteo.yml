@@ -38,6 +38,12 @@ jobs:
           WINDY_API_KEY: ${{ secrets.WINDY_API_KEY }}
         # Lancement manuel : relevé quelle que soit l'heure.
         run: larch fetch ${{ github.event_name == 'schedule' && '--daylight-only' || '' }}
+      - name: Rattrapage des images de midi (archives Skaping)
+        # GitHub lance souvent les exécutions planifiées en fin d'après-midi : on
+        # relève alors, dans les archives, l'image de midi des 7 derniers jours
+        # qui n'ont pas de mesure.
+        continue-on-error: true
+        run: larch rattrapage --days 7 --archive
       # Masques des zones suivies par satellite (recalculés une fois par an)
       - uses: actions/cache@v4
         with:

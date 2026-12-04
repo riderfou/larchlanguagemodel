@@ -179,8 +179,26 @@ def _add_satellite(cfg: Config, data: Path, reports: list[CamReport], start: dat
             lat=z.lat, lon=z.lon, kind="satellite", sat=si))
 
 
+def _write_history(cfg: Config, data: Path, site: Path, now: datetime) -> bool:
+    """Page de l'historique pluriannuel (si l'historique satellite couvre plusieurs années)."""
+    hist = data / SAT_HISTORY
+    if not hist.exists() or not cfg.satellite:
+        return False
+    from . import historique, satsuivi
+    rows = store.load(hist)
+    if len(historique.years_in(rows)) < 2:
+        return False
+    zones = satsuivi.zones_from_config(cfg)
+    table = historique.summarize(rows, zones)
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "historique.html").write_text(
+        historique.render(table, {z.id: z.name for z in zones}, now), encoding="utf-8")
+    return True
+
+
 def cmd_report(cfg: Config, args) -> int:
     reports = build_reports(cfg, args)
+    _write_history(cfg, Path(args.data), Path(args.site), _now(cfg))
     path = render(reports, _now(cfg), Path(args.site), Path(args.data) / LARCH_GEOJSON,
                   Path(args.data) / MIXED_GEOJSON, Path(args.data) / SATELLITE_GEOJSON)
     for r in reports:
@@ -256,8 +274,11 @@ def cmd_satsuivi(cfg: Config, args) -> int:
     from . import satsuivi
     data = Path(args.data)
     today = _now(cfg).date()
-    since = date.fromisoformat(args.since) if args.since else date(today.year, 9, 1)
-    until = date.fromisoformat(args.until) if args.until else today
+    if args.year:      # saison passée entière (reconstitution de l'historique)
+        since, until = date(args.year, 9, 1), min(date(args.year, 11, 30), today)
+    else:
+        since = date.fromisoformat(args.since) if args.since else date(today.year, 9, 1)
+        until = date.fromisoformat(args.until) if args.until else today
     zones = satsuivi.zones_from_config(cfg)
     if args.zone:
         zones = [z for z in zones if z.id in args.zone.split(",")]
@@ -271,6 +292,56 @@ def cmd_satsuivi(cfg: Config, args) -> int:
     (data / SAT_ZONES).write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     n = satsuivi.update(masks, since, until, data / SAT_HISTORY, cfg.settings.timezone)
     print(f"→ {data / SAT_HISTORY} : {n} mesure(s) ajoutée(s)")
+    return 0
+
+
+def cmd_rattrapage(cfg: Config, args) -> int:
+    """Relève après coup l'image de midi des jours sans mesure (archives Skaping)."""
+    from . import fetch as F
+    data = Path(args.data)
+    now = _now(cfg)
+    h0, h1 = cfg.settings.daylight_hours
+    until = date.fromisoformat(args.until) if args.until else now.date()
+    since = date.fromisoformat(args.since) if args.since else until - timedelta(days=args.days - 1)
+    if until == now.date() and now.hour < 13:      # l'image de midi n'existe pas encore
+        until -= timedelta(days=1)
+    rows = store.load(data / "history.csv")
+    done: dict[str, set[date]] = {}
+    for r in rows:       # jours ayant déjà une mesure dans la plage horaire (valide ou non)
+        ts = datetime.fromisoformat(r["timestamp"])
+        if h0 <= ts.hour < h1:
+            done.setdefault(r["cam"], set()).add(ts.date())
+    added = 0
+    for cam in _select(cfg, args.cam):
+        if cam.source.get("type") != "skaping":
+            continue
+        days = [since + timedelta(days=k) for k in range((until - since).days + 1)]
+        days = [d for d in days if d not in done.get(cam.id, set())]
+        if not days:
+            continue
+        try:
+            arch = F.skaping_archive(cam.source["url"], cam.source.get("quality", "large"))
+        except Exception as e:  # noqa: BLE001
+            print(f"[{cam.id}] archives indisponibles : {e}", file=sys.stderr)
+            continue
+        got = 0
+        for d in days:
+            res = F.fetch_skaping_archive(arch, d)
+            if not res:
+                continue
+            img, hhmm = res
+            ts = datetime(d.year, d.month, d.day, int(hhmm[:2]), int(hhmm[3:]))
+            stats = analysis.analyze(img, cam.roi)
+            store.append(data / "history.csv", cam.id, ts, stats)
+            got += 1
+            if args.archive:
+                arch_dir = data / "archive" / cam.id
+                arch_dir.mkdir(parents=True, exist_ok=True)
+                if not any(arch_dir.glob(f"{d:%Y-%m-%d}_*.jpg")):
+                    _resize(img, ARCHIVE_WIDTH).save(arch_dir / f"{ts:%Y-%m-%d_%H%M}.jpg", quality=80)
+        added += got
+        print(f"[{cam.id}] {got} jour(s) rattrapé(s) sur {len(days)} manquant(s)")
+    print(f"→ {data / 'history.csv'} : {added} mesure(s) ajoutée(s)")
     return 0
 
 
@@ -389,10 +460,17 @@ def main(argv: list[str] | None = None) -> int:
     sa.add_argument("--autumn-dates", type=int, default=4, help="nombre d'images d'automne par tuile")
     sa.add_argument("--cache", default=".cache/sentinel2", help="variables par tuile (~2 Go chacune)")
     ss = sub.add_parser("satsuivi", help="indice d'or Sentinel-2 des mélézins à chaque passage")
+    ss.add_argument("--year", type=int, help="rejoue une saison entière (1er sept. - 30 nov.), dès 2018")
     ss.add_argument("--since", help="AAAA-MM-JJ (défaut : 1er septembre)")
     ss.add_argument("--until", help="AAAA-MM-JJ (défaut : aujourd'hui)")
     ss.add_argument("--zone", help="zones à traiter, ex. bessans-relais,claree")
     ss.add_argument("--cache", default=".cache/satsuivi", help="masques des zones")
+    ra = sub.add_parser("rattrapage", help="relève l'image de midi des jours manquants (archives Skaping)")
+    ra.add_argument("--days", type=int, default=7, help="nombre de jours à vérifier (défaut : 7)")
+    ra.add_argument("--since", help="AAAA-MM-JJ")
+    ra.add_argument("--until", help="AAAA-MM-JJ (défaut : aujourd'hui)")
+    ra.add_argument("--cam")
+    ra.add_argument("--archive", action="store_true", help="garder une copie réduite de chaque image")
     c = sub.add_parser("calibrate", help="ajuste le modèle sur les pics observés")
     c.add_argument("--cam")
 
@@ -400,7 +478,8 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_config(args.config)
     return {"fetch": cmd_fetch, "report": cmd_report, "run": cmd_run, "analyze": cmd_analyze,
             "roi": cmd_roi, "calibrate": cmd_calibrate, "foret": cmd_foret,
-            "satellite": cmd_satellite, "satsuivi": cmd_satsuivi}[args.cmd](cfg, args)
+            "satellite": cmd_satellite, "satsuivi": cmd_satsuivi,
+            "rattrapage": cmd_rattrapage}[args.cmd](cfg, args)
 
 
 if __name__ == "__main__":

@@ -325,7 +325,7 @@ def render(cams: list[CamReport], generated: datetime, out_dir: Path,
 <title>Météo des mélèzes</title><style>{CSS}</style></head><body><main>
 <h1>Météo des mélèzes</h1>
 <p class="sub muted">Coloration d'automne estimée à partir des webcams · {generated:%d/%m/%Y %H:%M}
-· <a href="carte.html">Carte des mélézins →</a></p>
+· <a href="carte.html">Carte des mélézins →</a> · <a href="historique.html">Historique depuis 2018 →</a></p>
 <div class="top">{''.join(pills)}</div>
 <section class="grid">{''.join(_card(c, today) for c in cams)}</section>
 {_zones_section(zones, today)}

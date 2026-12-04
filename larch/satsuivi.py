@@ -57,7 +57,10 @@ MAX_REF_DRIFT = 0.15     # NDVI des témoins à ± 15 % de l'été, sinon voile 
 BASELINE_DAYS = ("09-01", "09-15")   # mélèze encore vert partout : zéro de l'indice
 NDVI_BARE_RATIO = 0.45   # NDVI (rapporté à l'été) d'un mélézin sans aiguilles
 # Filtres appliqués à la lecture de l'historique (ajustables sans tout recalculer)
-REF_NDVI_RANGE = (0.95, 1.15)   # témoins hors de cette plage : voile léger, image écartée
+# NDVI des témoins rapporté à sa médiane de la saison dans la zone : hors de cette plage,
+# voile léger ou ombre, image écartée. (La médiane absorbe ce qui tient à l'image d'été
+# de référence, différente chaque année.)
+REF_NDVI_RANGE = (0.92, 1.12)
 MAX_BRIGHTNESS = 1.6            # luminosité > 1,6 × médiane de la zone : voile, neige fine
 OUTLIER_POINTS = 30             # écart aux voisins (± 6 jours) au-delà duquel un point est isolé
 BARE_VEG = 0.4                  # part d'aiguilles en dessous de laquelle le mélézin est « nu »
@@ -140,7 +143,7 @@ def read_window(scene: s2.Scene, grid: s2.Grid, window, bands=READ_BANDS) -> tup
     clear = np.isin(scl, s2.SCL_CLEAR)
     out = {}
     for b, a in raw.items():
-        r = a.astype(np.float32) * 1e-4 - 0.1
+        r = scene.reflectance(a)
         r[(a == 0) | ~clear] = np.nan
         out[s2.BANDS[b]] = r
     return out, scl
@@ -234,7 +237,7 @@ def build_masks(zones: list[Zone], year: int, geojsons: list[Path], cache: Path 
     """Masque de mélèze et référence d'été de chaque zone (mis en cache par année)."""
     centers = s2.tile_centers(s2.ALPS_TILES, year)
     grids: dict[str, s2.Grid] = {}
-    summers: dict[str, s2.Scene] = {}
+    summers: dict[str, list[s2.Scene]] = {}
     out = []
     for z in zones:
         cpath = cache / f"{z.id}_{year}_{z.radius_km:g}km_t{REF_RADIUS_KM:g}km.npz" if cache else None
@@ -244,18 +247,18 @@ def build_masks(zones: list[Zone], year: int, geojsons: list[Path], cache: Path 
         chosen = None
         for t in order:
             if t not in grids:
-                sc = s2.list_scenes(t, year, [7, 8])
-                best = s2.pick_scenes(sc, f"{year}-07-01", f"{year}-08-31", 5, 1, max_nodata=5)
-                if not best:
+                # Images d'été candidates, les moins nuageuses d'abord. Une image
+                # partielle ou un peu nuageuse convient si la zone, elle, est dégagée.
+                sc = [x for x in s2.list_scenes(t, year, [7, 8]) if x.cloud <= 40 and x.nodata <= 95]
+                summers[t] = sorted(sc, key=lambda x: (x.cloud, x.nodata))
+                if not summers[t]:
                     continue
-                summers[t] = best[0]
-                grids[t] = s2.tile_grid(best[0])
-            win = _zone_window(grids[t], z)
-            if win:
+                grids[t] = s2.tile_grid(summers[t][0])
+            if t in grids and (win := _zone_window(grids[t], z)):
                 chosen = (t, win)
                 break
         if not chosen:
-            log(f"[{z.id}] hors des tuiles des Alpes : ignorée")
+            log(f"[{z.id}] hors des tuiles des Alpes, ou pas d'image d'été en {year} : ignorée")
             continue
         t, win = chosen
         grid = grids[t]
@@ -266,9 +269,10 @@ def build_masks(zones: list[Zone], year: int, geojsons: list[Path], cache: Path 
             continue
         mask = _larch_in_window(grid, win, z, geojsons)
         ref = _evergreen_in_window(grid, win, z) & ~_dilate(mask, 2)
-        bands, _ = read_window(summers[t], grid, win)
-        zm = ZoneMask(z, t, win, grid, mask, ref, _rg(bands["red"], bands["green"]),
-                      _ndvi(bands["nir"], bands["red"]), summers[t].date)
+        zm = _summer_reference(z, t, win, grid, mask, ref, summers[t])
+        if zm is None:
+            log(f"[{z.id}] pas d'image d'été dégagée sur la zone en {year} : ignorée")
+            continue
         if cpath:
             cpath.parent.mkdir(parents=True, exist_ok=True)
             np.savez_compressed(cpath, window=np.array(win), mask=mask, ref=ref,
@@ -278,6 +282,32 @@ def build_masks(zones: list[Zone], year: int, geojsons: list[Path], cache: Path 
             f"{ref.sum() * s2.RES ** 2 / 1e4:.0f} ha de témoins, été {zm.summer_date}")
         out.append(zm)
     return out
+
+
+SUMMER_MIN_CLEAR = 0.9     # part du mélèze et des témoins visible sur l'image d'été
+SUMMER_TRIES = 6
+
+
+def _summer_reference(z: Zone, tile: str, win, grid: s2.Grid, mask: np.ndarray, ref: np.ndarray,
+                      candidates: list[s2.Scene]) -> ZoneMask | None:
+    """Première image d'été où la zone est dégagée (sinon la meilleure, si elle l'est à 60 %)."""
+    need = mask | ref
+    if not need.any():
+        need = np.ones_like(mask)
+    best = None
+    for sc in candidates[:SUMMER_TRIES]:
+        try:
+            bands, _ = read_window(sc, grid, win)
+        except Exception:  # noqa: BLE001 - image partielle ne couvrant pas la fenêtre
+            continue
+        frac = float(np.isfinite(bands["red"][need]).mean())
+        zm = ZoneMask(z, tile, win, grid, mask, ref, _rg(bands["red"], bands["green"]),
+                      _ndvi(bands["nir"], bands["red"]), sc.date)
+        if frac >= SUMMER_MIN_CLEAR:
+            return zm
+        if best is None or frac > best[0]:
+            best = (frac, zm)
+    return best[1] if best and best[0] >= 0.6 else None
 
 
 # --- Mesure d'une scène ----------------------------------------------------------
@@ -437,15 +467,25 @@ def daily_points(rows: list[dict], key: str, year: int | None = None):
     from datetime import date as _date
 
     from .store import DailyPoint
-    vals, lum = [], []
+    sel = []
     for r in rows:
         if r["cam"] != key or r["valid"] not in ("1", 1) or r.get("delta_meleze") in ("", None):
             continue
         ts = datetime.fromisoformat(r["timestamp"])
         if year and ts.year != year:
             continue
-        if int(r.get("n_ref") or 0) >= MIN_PX and not (
-                REF_NDVI_RANGE[0] <= float(r["ndvi_ratio_temoins"]) <= REF_NDVI_RANGE[1]):
+        sel.append((ts, r))
+    with_ref = [float(r["ndvi_ratio_temoins"]) for _, r in sel if int(r.get("n_ref") or 0) >= MIN_PX]
+    # Zone qui a des témoins : une mesure faite sans eux (cachés par les nuages) n'est pas
+    # corrigée du soleil bas ni de la neige au sol, on l'écarte.
+    need_ref = len(with_ref) >= max(3, len(sel) // 2)
+    med_ref = float(np.median(with_ref)) if with_ref else 1.0
+    vals = []
+    for ts, r in sel:
+        has_ref = int(r.get("n_ref") or 0) >= MIN_PX
+        if need_ref and not has_ref:
+            continue
+        if has_ref and not (REF_NDVI_RANGE[0] <= float(r["ndvi_ratio_temoins"]) / med_ref <= REF_NDVI_RANGE[1]):
             continue
         vals.append((ts.date(), float(r["delta_meleze"]) - float(r["delta_temoins"] or 0),
                      float(r["veg_share"]), float(r["gcc"]), r["mean_rgb"], float(r["brightness"])))

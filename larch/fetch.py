@@ -5,6 +5,7 @@ import io
 import os
 import re
 import time
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
@@ -227,6 +228,62 @@ def fetch_skaping(url: str, quality: str = "large", retry_wait: float = 30.0) ->
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{cand} : {e}")
     raise FetchError("Skaping : image injoignable\n  " + "\n  ".join(errors))
+
+
+# Archives Skaping : les images restent en ligne à la même adresse, par date et
+# heure (…/AAAA/MM/JJ/large/HH-MM.jpg). On peut donc relever après coup l'image
+# de midi d'un jour passé. Les minutes varient selon la caméra (toutes les
+# 10 min, à :00 ou :01…) et il manque parfois une prise de vue : on essaie
+# quelques horaires autour de midi, pas plus.
+
+@dataclass
+class SkapingArchive:
+    base: str            # https://hôte/chemin/de/la/vue
+    quality: str | None  # "large"… pour une vue photo ; None pour une vue vidéo (taille unique)
+    minute: int          # chiffre des unités des minutes de publication (0 pour :00, :10… ; 1 pour :01, :11…)
+    page: str
+
+    def url(self, day, hhmm: str, host: str | None = None) -> str:
+        u = f"{self.base}/{day:%Y/%m/%d}/{self.quality + '/' if self.quality else ''}{hhmm}.jpg"
+        return re.sub(r"^(https?://)[^/]+", r"\g<1>" + host, u) if host else u
+
+    def candidates(self) -> list[str]:
+        """Horaires essayés, du plus proche de midi au plus éloigné (11 h 40 – 12 h 50)."""
+        out = [f"{h:02d}-{t + self.minute:02d}" for h, t in
+               ((12, 0), (12, 10), (11, 50), (12, 20), (11, 40), (12, 30), (12, 40), (12, 50))]
+        return out
+
+
+def skaping_archive(url: str, quality: str = "large") -> SkapingArchive:
+    r = _session().get(url, timeout=TIMEOUT)
+    r.raise_for_status()
+    return parse_skaping_archive(skaping_last_media(r.text, url), url, quality)
+
+
+def parse_skaping_archive(last_media: str, page: str, quality: str = "large") -> SkapingArchive:
+    if last_media.startswith("//"):
+        last_media = "https:" + last_media
+    m = re.match(r"(https?://[^/]+/.*)/\d{4}/\d{2}/\d{2}/(?:(mini|small|large)/)?(\d{2})-(\d{2})\.jpg$", last_media)
+    if not m:
+        raise FetchError(f"Skaping : adresse d'archive non reconnue ({last_media})")
+    return SkapingArchive(m.group(1), quality if m.group(2) else None, int(m.group(4)) % 10, page)
+
+
+def fetch_skaping_archive(arch: SkapingArchive, day, pause: float = 0.3) -> tuple[Image.Image, str] | None:
+    """Image d'archive la plus proche de midi pour ce jour : (image, "HH-MM"), ou None."""
+    hosts = getattr(arch, "_hosts", None) or [None, SKAPING_FALLBACK_HOST]
+    for hhmm in arch.candidates():
+        for host in hosts:
+            try:
+                r = _session().get(arch.url(day, hhmm, host), timeout=TIMEOUT, headers={"Referer": arch.page})
+            except requests.RequestException:
+                continue
+            finally:
+                time.sleep(pause)
+            if r.status_code == 200 and r.headers.get("content-type", "").startswith("image"):
+                arch._hosts = [host]          # on garde l'hôte qui répond
+                return _decode(r.content, r.url), hhmm
+    return None
 
 
 # --- webcam-hd (Skol) --------------------------------------------------------

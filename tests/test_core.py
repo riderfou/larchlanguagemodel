@@ -398,3 +398,62 @@ def test_fetch_daylight_only_skips_outside_hours(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "_now", lambda cfg: _dt(2026, 11, 4, 18, 20))
     assert cli.main(["--data", str(tmp_path), "fetch", "--daylight-only"]) == 0
     assert not (tmp_path / "history.csv").exists()
+
+
+def test_boa_offset_by_collection():
+    from larch import sentinel as s2
+    assert s2.boa_offset(s2.S2_COLLECTION, {"s2:processing_baseline": "05.11"}) == -0.1
+    old = s2.S2_OLD_COLLECTION
+    assert s2.boa_offset(old, {"s2:processing_baseline": "02.08", "earthsearch:boa_offset_applied": False}) == 0.0
+    assert s2.boa_offset(old, {"s2:processing_baseline": "05.00", "earthsearch:boa_offset_applied": True}) == 0.0
+    assert s2.boa_offset(old, {"s2:processing_baseline": "04.00", "earthsearch:boa_offset_applied": False}) == -0.1
+
+
+def test_dedupe_scenes_keeps_reprocessed():
+    from larch.sentinel import Scene, dedupe_scenes
+    a = Scene("32TLQ", "2018-07-01", "x/S2A_32TLQ_20180701_0_L2A/", 1, 0, 0, "2018-07-01T10:24:04Z")
+    b = Scene("32TLQ", "2018-07-01", "x/S2A_32TLQ_20180701_1_L2A/", 1, 0, 0, "2018-07-01T10:28:36Z")
+    c = Scene("32TLQ", "2018-07-04", "x/S2A_32TLQ_20180704_0_L2A/", 1, 0, 0, "2018-07-04T10:30:23Z")
+    assert [s.prefix for s in dedupe_scenes([a, b, c])] == [b.prefix, c.prefix]
+
+
+# --- Historique pluriannuel -----------------------------------------------------
+
+def _pts(series, year=2020):
+    from datetime import date as _d
+    from larch.store import DailyPoint
+    return [DailyPoint(_d(year, m, d), g, v, 0.4, "#888", 1) for (m, d, g, v) in series]
+
+
+def test_crossing_interpolates_between_observations():
+    from datetime import date as _d
+    from larch import historique
+    c = historique.crossing(_pts([(10, 1, 10, 1), (10, 11, 30, 1), (10, 21, 70, 1), (10, 26, 95, .8)]), 50)
+    assert (c.before, c.after, c.day) == (_d(2020, 10, 11), _d(2020, 10, 21), _d(2020, 10, 16))
+    assert c.gap == 10 and c.reliable
+
+
+def test_crossing_ignores_early_snow_artefact():
+    from datetime import date as _d
+    from larch import historique
+    pts = _pts([(9, 16, 0, 1), (9, 26, 95, .7), (10, 1, 10, .95), (10, 6, 12, .95),
+                (10, 20, 60, .9), (10, 27, 90, .8)])
+    assert historique.crossing(pts, 50).after == _d(2020, 10, 20)      # pas le 26 septembre
+
+
+def test_crossing_counts_needle_drop_and_flags_wide_gaps():
+    from datetime import date as _d
+    from larch import historique
+    # indice jamais vu à 85, mais aiguilles tombées le 5 novembre après 30 jours de nuages
+    pts = _pts([(10, 6, 40, .9), (11, 5, 70, .1), (11, 10, 70, .05)])
+    c = historique.crossing(pts, 85, bare_counts=True)
+    assert c.after == _d(2020, 11, 5) and not c.reliable
+
+
+def test_daily_points_requires_witnesses_when_zone_has_them():
+    from larch import satsuivi
+    rows = _sat_rows([("2020-09-02", 0.0, 1.0), ("2020-09-07", 0.0, 1.0), ("2020-09-12", 0.0, 1.0),
+                      ("2020-10-20", 0.06, 0.9)])
+    snow = dict(rows[-1], timestamp="2020-10-01T12:38", delta_meleze="0.09", n_ref="0")   # témoins cachés
+    pts, _ = satsuivi.daily_points(rows + [snow], "s2:z")
+    assert [p.day.isoformat() for p in pts] == ["2020-09-02", "2020-09-07", "2020-09-12", "2020-10-20"]

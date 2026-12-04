@@ -31,8 +31,23 @@ from pathlib import Path
 import numpy as np
 import requests
 
+# Deux collections publiques (Element 84, COG sur AWS) :
+# - « collection 1 » : retraitement homogène récent, mais incomplet avant 2023 ;
+# - l'ancienne collection : 2018 → aujourd'hui (2017 en partie vide).
+# Les années passées sont lues dans l'ancienne, l'année de mise en service du
+# suivi (2026) et les suivantes dans la collection 1.
 S2_BUCKET = "https://e84-earth-search-sentinel-data.s3.us-west-2.amazonaws.com"
 S2_COLLECTION = "sentinel-2-c1-l2a"
+S2_OLD_BUCKET = "https://sentinel-cogs.s3.us-west-2.amazonaws.com"
+S2_OLD_COLLECTION = "sentinel-s2-l2a-cogs"
+C1_FROM_YEAR = 2026
+
+
+def collection_for(year: int) -> tuple[str, str]:
+    """(bucket, collection) à utiliser pour une année."""
+    return (S2_BUCKET, S2_COLLECTION) if year >= C1_FROM_YEAR else (S2_OLD_BUCKET, S2_OLD_COLLECTION)
+
+
 WORLDCOVER = ("https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/"
               "ESA_WorldCover_10m_2021_v200_{tile}_Map.tif")
 DEM = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM/"
@@ -89,28 +104,70 @@ class Scene:
     snow: float
     nodata: float
     time: str = ""     # date et heure UTC du passage (ISO 8601)
+    bucket: str = S2_BUCKET
+    offset: float = -0.1   # réflectance = DN × 1e-4 + offset (voir boa_offset)
 
     def url(self, band: str) -> str:
-        return f"{S2_BUCKET}/{self.prefix}{band}.tif"
+        return f"{self.bucket}/{self.prefix}{band}.tif"
+
+    def reflectance(self, dn: np.ndarray) -> np.ndarray:
+        return dn.astype(np.float32) * 1e-4 + self.offset
 
 
 def list_scenes(tile: str, year: int, months: list[int]) -> list[Scene]:
+    bucket, coll = collection_for(year)
     z, b, g = tile[:2], tile[2], tile[3:]
     prefixes: list[str] = []
     for m in months:
-        pre = f"{S2_COLLECTION}/{z}/{b}/{g}/{year}/{m}/"
-        x = requests.get(S2_BUCKET, params={"list-type": "2", "delimiter": "/", "prefix": pre}, timeout=60).text
+        pre = f"{coll}/{z}/{b}/{g}/{year}/{m}/"
+        x = requests.get(bucket, params={"list-type": "2", "delimiter": "/", "prefix": pre}, timeout=60).text
         prefixes += re.findall(r"<Prefix>([^<]+_L2A/)</Prefix>", x)
 
-    def meta(pre: str) -> Scene:
+    def meta(pre: str) -> Scene | None:
         name = pre.rstrip("/").rsplit("/", 1)[-1]
-        p = requests.get(f"{S2_BUCKET}/{pre}{name}.json", timeout=60).json()["properties"]
+        for attempt in range(3):
+            try:
+                r = requests.get(f"{bucket}/{pre}{name}.json", timeout=60)
+                break
+            except requests.RequestException:
+                if attempt == 2:
+                    return None
+        if r.status_code != 200:      # dossier sans données (fréquent en 2017)
+            return None
+        item = r.json()
+        p = item["properties"]
         return Scene(tile, p["datetime"][:10], pre, p.get("eo:cloud_cover", 100.0),
                      p.get("s2:snow_ice_percentage", 0.0), p.get("s2:nodata_pixel_percentage", 0.0),
-                     p["datetime"])
+                     p["datetime"], bucket, boa_offset(coll, p))
 
     with ThreadPoolExecutor(8) as ex:
-        return sorted(ex.map(meta, prefixes), key=lambda s: s.date)
+        scenes = [s for s in ex.map(meta, prefixes) if s]
+    return dedupe_scenes(scenes)
+
+
+def boa_offset(collection: str, props: dict) -> float:
+    """Décalage à ajouter à DN × 1e-4 pour obtenir la réflectance.
+
+    Depuis la chaîne de traitement 04.00 (janvier 2022), l'ESA ajoute 1000 aux
+    comptes numériques. La collection 1 les garde tels quels (décalage −0,1).
+    L'ancienne collection les a déjà retirés quand `earthsearch:boa_offset_applied`
+    est vrai, bien que ses métadonnées `raster:bands` annoncent encore −0,1 :
+    vérifié en comparant les mêmes passages dans les deux collections.
+    """
+    if collection == S2_COLLECTION:
+        return -0.1
+    if props.get("earthsearch:boa_offset_applied"):
+        return 0.0
+    return -0.1 if str(props.get("s2:processing_baseline", "00.00")) >= "04.00" else 0.0
+
+
+def dedupe_scenes(scenes: list[Scene]) -> list[Scene]:
+    """Une scène par passage : l'ancienne collection garde l'original et son retraitement
+    (…_0_L2A, …_1_L2A, même instant de prise de vue) ; on garde le plus récent."""
+    best: dict[str, Scene] = {}
+    for s in sorted(scenes, key=lambda s: s.prefix):
+        best[s.time[:13] or s.prefix] = s          # même heure de passage : le dernier préfixe l'emporte
+    return sorted(best.values(), key=lambda s: (s.date, s.prefix))
 
 
 def pick_scenes(scenes: list[Scene], start: str, end: str, max_cloud: float, n: int,
@@ -159,7 +216,7 @@ def read_scene(scene: Scene, grid: Grid, bands=tuple(BANDS)) -> tuple[dict[str, 
     clear = np.isin(scl, SCL_CLEAR)
     out = {}
     for b, a in raw.items():
-        r = a.astype(np.float32) * 1e-4 - 0.1
+        r = scene.reflectance(a)
         r[(a == 0) | ~clear] = np.nan
         out[BANDS[b]] = r
     return out, clear
