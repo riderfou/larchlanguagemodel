@@ -280,52 +280,72 @@ L'échelle (0,12) et les filtres ont été réglés sur cette première saison. 
 comparaison avec les webcams, affichée sur chaque fiche dès que les deux
 courbes ont des jours communs, permettra de les affiner.
 
-## Historique depuis 2018
+## Historique pluriannuel
 
-`site/historique.html` résume chaque automne depuis 2018, zone par zone, par
-deux dates tirées de la courbe satellite : la **mi-coloration** (indice d'or à
-50) et le **pic** (indice à 85, ou première image sans aiguilles).
+`site/historique.html` résume chaque automne, zone par zone, par deux dates
+tirées de la courbe satellite : la **mi-coloration** (indice d'or à 50) et le
+**pic** (indice à 85, ou première image sans aiguilles). Un graphique donne
+l'écart de chaque année à la date habituelle.
 
-- **Source.** Sentinel-2 L2A : l'ancienne collection publique pour 2018-2025
-  (2017 y est en grande partie vide), la collection 1 depuis 2026. Le masque des
-  mélézins est celui de 2026 ; l'image d'été de référence est celle de chaque
-  année.
-- **Précision.** Chaque date est encadrée par les deux passages sans nuages qui
-  l'entourent. Avec deux satellites jusqu'en 2021 et les nuages d'octobre, on a
-  6 à 12 passages exploitables par zone et par automne : les dates valent à
-  ± 2 à 10 jours, et la page n'affiche pas celles dont l'intervalle dépasse
-  21 jours.
-- **Années.** 2018, 2021, 2022, 2025 et 2026 sont bien couvertes ; 2019 et 2020
-  en partie ; 2023 et 2024 presque pas, faute de passages sans nuages en octobre.
-- **Ce qu'on y lit.** La mi-coloration tombe en général entre le 10 et le
-  20 octobre selon la zone (début novembre à Chamonix). 2026 est l'année la plus
-  tardive de la série, d'environ 8 jours.
+**Sources satellite**, fusionnées (même indice, mêmes zones) :
 
-Pour remonter avant 2018, il faudrait Landsat (30 m, un passage tous les
-16 jours, depuis 1984) : possible, mais avec encore moins d'images claires par
-automne.
+- **Sentinel-2** (20 m, un passage tous les 2 à 5 jours) : l'ancienne
+  collection publique pour 2018-2025, la collection 1 depuis 2026
+  (`larch satsuivi --year N`).
+- **Landsat 5, 7, 8 et 9** (30 m, un passage tous les 8 à 16 jours), depuis
+  1984, lus sur le Planetary Computer (`larch landsat`). Sur les années
+  communes, les deux satellites donnent le même indice à quelques points près.
 
-## Rattrapage des webcams par les archives
+Le masque des mélézins est celui de 2026 ; l'image d'été de référence est celle
+de chaque année.
 
-Skaping garde ses images en ligne à la même adresse, par date et heure.
-`larch rattrapage` relève donc après coup l'image la plus proche de midi des
-jours sans mesure (quelques horaires essayés entre 11 h 40 et 12 h 50, une
-image par webcam et par jour), l'analyse et, avec `--archive`, en garde une
-copie réduite dans `data/archive/`.
+**Ce que vaut chaque période**
 
-- La saison 2026 a été rattrapée ainsi pour 5 webcams (Vars ×3, Monêtier,
-  Chamonix), du 1er septembre au 3 décembre.
-- La Méa et Les Menuires publient à des minutes irrégulières : pas de
-  rattrapage. Bessans et Saint-Véran ne sont pas chez Skaping.
-- **Webcam et satellite en 2026.** À Vars et Monêtier, les deux courbes suivent
-  la même trajectoire, à une dizaine de points près en moyenne ; le pic webcam
-  (27-30 octobre) arrive quelques jours après le pic satellite (22 octobre à
-  Vars). À Chamonix, la webcam monte à 95 fin octobre quand le satellite reste
-  vers 30 : le disque satellite de 4 km y est mal adapté.
-- **Limite de l'indice webcam.** D'un jour à l'autre il varie beaucoup avec la
-  lumière : brouillard et ciel couvert le font chuter, un versant à contre-jour
-  (Les Claux) retarde la courbe. Le lissage sur 3 jours absorbe les creux
-  isolés.
+| Période | Passages exploitables par zone et par automne | Résultat |
+|---|---|---|
+| 1984-2000 | 0,4 à 3,5 | inutilisable : presque aucune date fiable |
+| 2001-2014 | 1,3 à 6 | partiel : 2001, 2005, 2006, 2007, 2011 ont au moins 4 zones datées |
+| 2015-2026 | 6 à 16 | correct : 9 à 19 zones datées par an, sauf 2019 (4) et 2023 (7) |
+
+Chaque date est encadrée par les deux passages sans nuages qui l'entourent
+(± 2 à 10 jours) ; la page n'affiche pas celles dont l'intervalle dépasse
+21 jours.
+
+**Ce qu'on y lit.** La mi-coloration tombe en général entre le 10 et le
+20 octobre selon la zone. 2017 et 2022 sont précoces (−9 et −5 jours), 2023,
+2006 et 2026 tardives (+12, +9 et +7 jours). Pas de tendance nette sur les
+17 années mesurées (−0,5 jour par décennie), les années manquantes n'étant pas
+réparties au hasard.
+
+## Historique des webcams par les archives
+
+Skaping garde ses images en ligne, par date et heure. `larch rattrapage` relève
+après coup l'image la plus proche de 12 h 30 des jours sans mesure, l'analyse
+et, avec `--archive`, en garde une copie réduite dans `data/archive/`.
+
+- **Liste des images.** La page de chaque webcam contient l'adresse de l'API du
+  lecteur et la clé qu'il envoie ; `larch rattrapage` s'en sert comme le
+  lecteur, une requête par jour, pour connaître les images disponibles. La clé
+  est lue dans la page à chaque exécution, jamais enregistrée. Sans elle, il
+  essaie quelques horaires autour de midi.
+- **Archives disponibles.** Monêtier depuis 2017, Vars-Chabrières depuis 2020,
+  Chamonix depuis 2022, Vars-Peynier depuis 2024 (caméra déplacée avant :
+  `roi_valid_from` dans `cams.yaml`), La Méa depuis l'automne 2025, Les Claux
+  depuis 2026. Les Menuires (vue vidéo) n'est pas listée ; Bessans et
+  Saint-Véran ne sont pas chez Skaping.
+- **Cadrage vérifié.** Les zones de mélèzes tracées en 2026 ont été contrôlées
+  sur une image d'octobre de chaque année : elles restent valables pour
+  Monêtier, Chabrières et Chamonix.
+- **Webcam et satellite.** À Vars, les deux donnent la même date de
+  mi-coloration à quelques jours près. À Monêtier, la webcam est en avance de
+  13 à 14 jours, avec un écart presque constant d'une année à l'autre : les
+  deux suivent les mêmes variations, mais la webcam filme les mélèzes
+  d'altitude proches quand le disque satellite de 4 km englobe ceux du bas de
+  la vallée. À Chamonix, le disque satellite est mal adapté (25 jours d'écart).
+- **Limites de l'indice webcam.** Il varie beaucoup avec la lumière (brouillard,
+  contre-jour) et sature tôt : un mélèze jaune-vert sous ciel couvert compte
+  déjà comme doré. L'historique lisse sur 3 jours et écarte les saisons de
+  moins de 40 jours d'images.
 
 ## Automatisation (GitHub Actions + GitHub Pages)
 

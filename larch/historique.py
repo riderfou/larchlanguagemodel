@@ -189,7 +189,7 @@ def _block(table: dict[str, dict[int, Season]], names: dict[str, str], which: st
     an = anomalies(table, which)
     foot = "".join(
         f'<td class="{"early" if an[y][0] <= -3 else "late" if an[y][0] >= 3 else ""}">'
-        f'{an[y][0]:+.0f} j<small>{an[y][1]} {unit}</small></td>' if y in an else '<td class="na">—</td>'
+        f'{an[y][0]:+.0f} j<small>{an[y][1]} {unit if an[y][1] > 1 else unit.rstrip("s")}</small></td>' if y in an else '<td class="na">—</td>'
         for y in years)
     return (f'<h3>{title}</h3><p class="muted">{intro}</p><div class="scroll"><table><thead><tr><th>Zone</th>'
             + "".join(f"<th>{y}</th>" for y in years) + '<th>Habituel</th></tr></thead><tbody>'
@@ -256,7 +256,7 @@ def webcam_season(rows: list[dict], cam_id: str, year: int, hours: tuple[int, in
     return Season(year, sm, crossing(sm, MID), crossing(sm, PEAK), None)
 
 
-def webcam_table(rows: list[dict], cams, hours: tuple[int, int], min_days: int = 20) -> dict[str, dict[int, Season]]:
+def webcam_table(rows: list[dict], cams, hours: tuple[int, int], min_days: int = 40) -> dict[str, dict[int, Season]]:
     years = sorted({int(r["timestamp"][:4]) for r in rows})
     out = {}
     for c in cams:
@@ -307,7 +307,7 @@ tbody th,tfoot th{{text-align:left;font-weight:500;position:sticky;left:0;backgr
 tbody th a{{color:inherit;text-decoration:none}}
 td small{{display:block;color:var(--muted);font-size:.72rem}}
 td.early{{background:var(--early)}}td.late{{background:var(--late)}}td.na{{color:var(--muted)}}
-td.usual{{font-weight:600;position:sticky;right:0;background:var(--card)}}
+td.usual{{font-weight:600}}
 tfoot td,tfoot th{{border-bottom:0;font-weight:600}}
 .key{{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;margin:8px 0}}
 .key i{{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}}
