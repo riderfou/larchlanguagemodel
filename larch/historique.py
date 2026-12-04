@@ -174,7 +174,9 @@ def _cell(c: Crossing | None, ref: float | None) -> str:
 def _block(table: dict[str, dict[int, Season]], names: dict[str, str], which: str, title: str,
            intro: str, unit: str = "zones") -> str:
     e = html.escape
-    years = sorted({y for s in table.values() for y in s})
+    # Seules les années où au moins une zone a une date fiable ont une colonne.
+    years = sorted({y for s in table.values() for y, se in s.items()
+                    if getattr(se, which) and getattr(se, which).reliable})
     rows = []
     for zid, seasons in table.items():
         ds = [doy(getattr(s, which).day) for s in seasons.values()
